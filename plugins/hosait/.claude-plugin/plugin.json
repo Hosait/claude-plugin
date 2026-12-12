@@ -10,5 +10,17 @@
   "repository": "https://github.com/Hosait/claude-plugin",
   "license": "MIT",
   "icon": ".claude-plugin/icon.png",
-  "privacyPolicyUrl": "https://hosait.com/privacy.html"
+  "privacyPolicyUrl": "https://hosait.com/privacy.html",
+  "keywords": [
+    "hosting",
+    "deploy",
+    "publish",
+    "docker",
+    "nodejs",
+    "static-site",
+    "database",
+    "europe"
+  ],
+  "supportUrl": "https://hosait.com/contact.html",
+  "termsOfServiceUrl": "https://hosait.com/terms.html"
 }
