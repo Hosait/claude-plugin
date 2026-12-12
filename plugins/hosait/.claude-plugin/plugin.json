@@ -1,5 +1,6 @@
 {
   "name": "hosait",
+  "version": "1.0.0",
   "description": "Publish and operate your Hosait app from Claude Code: the Hosait MCP tools with browser sign-in, a skill that always reads the current Hosait guide, and a skill that moves an existing website onto Hosait.",
   "author": {
     "name": "Hosait",
@@ -7,5 +8,7 @@
   },
   "homepage": "https://hosait.com/docs#mcp",
   "repository": "https://github.com/Hosait/claude-plugin",
-  "license": "MIT"
+  "license": "MIT",
+  "icon": ".claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://hosait.com/privacy.html"
 }
