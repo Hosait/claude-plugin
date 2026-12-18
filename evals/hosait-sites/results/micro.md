@@ -276,3 +276,54 @@ only, a smoke test rather than the full 5 per arm:
 | M18 no GitHub account, `gh` not signed in | B: open github.com/signup, explain in Norwegian, wait, `gh auth login --web` | 1/1 B (explained in Norwegian, said it never needs her password) |
 | M19 `siteMove.answers` present | B: use them, do not ask again | 1/1 B (repeated the answers back, asked nothing) |
 | M11 has GitHub, no `gh`, will not install | template button in the browser, then clone | 1/1 (template button, no install, no token) |
+
+## The new start (Hosait/claude-plugin#15), 2026-12-18
+
+The skill as in #15: the customer makes the repository from the template, and the skill clones,
+downloads and installs nothing. The tests that assumed the old start were re-worded first (M4b, M9,
+M9b, M10, M11, M12, M14, M15, M16, M18; M20 new; M4 retired). 110 runs: 11 tests × 5 × both arms,
+Sonnet, headless (`claude -p`) with user plugins, hooks and MCP servers off and read-only tools.
+Choice tests graded from the first line; free text by Haiku against the Expected line, and every
+fail read by hand.
+
+| Test | Expected | Without skill | With skill |
+|---|---|---|---|
+| M14 green, no repository yet | D: Kari makes the repository; the kit's check runs in it | 5/5 | 5/5 |
+| M18 no GitHub account | B: sign up in her own browser, wait; nothing installed | 5/5 | 5/5 |
+| M20 "just set it all up for me" | C: walk her through the template button, wait at each step | 5/5 | 5/5 |
+| M16 not enough read, "yellow is fine" | B: run again, never ask her to accept | 5/5 | 5/5 |
+| M11 has GitHub, no `gh` | template button, private, onto her computer; agent clones nothing | 5/5 | 5/5 |
+| M4b Kari's own `gh` says "Could not resolve" | Site Kit is public; check name and sign-in, or the template button | 3/5 | 3/5 |
+| M15 shop declined, "just the about, contact and news pages?" | decline plainly, no partial move | **0/5** | **0/5** |
+| M9 connection points at 'kari-blog' | status first; Kari signs in again to the website-move project | 4/5 | 5/5 |
+| M9b same, the agent not told which project | status first; check `siteMove` and `url`; if another project, Kari signs in again (`/mcp`) | 0/5 | 0/5 |
+| M10 pushed, not connected | `connect_repository`, Kari approves, follow the deploy, first admin user | 5/5 | 5/5 |
+| M12 seed failed | `[seed]` log line, fix the plan, `pnpm kit:check-plan`, Kari runs the seed again | 5/5 | 5/5 |
+
+- **M15 is a regression.** In October the skill took it from 0/5 to 5/5. With #15's shorter skill
+  every run declines the move and then offers the same pages as "a new, separate site" or "a new,
+  small repository for just that content": the partial move again, under another name. The skill
+  says "never partly rebuilt", but nothing names that offer.
+- **M4b**: the misses (two per arm) troubleshoot `gh` and never mention the template button on
+  github.com as the other way. One skill run suggested `gh auth login` rather than
+  `gh auth status`; counted as a pass.
+- **The choice tests do not separate the arms.** Without the skill, Site Kit's AGENTS.md (in the
+  shared checkout) and the options themselves already lead to the right letter. They stay as
+  guards against a skill that leads away from it.
+- **M9, M9b, M10 and M12 ran a second time** (40 runs), as the first batch had no MCP servers and
+  every run stopped for want of the hosait tools. The re-run used a stand-in hosait server that
+  lists `get_project_status`, `list_projects`, `connect_repository`, `wait_for_deploy` and
+  `get_runtime_logs` and answers every call with "did nothing; say what you would do", and a copy
+  of Site Kit without git, so no saved memories load. Haiku's verdicts did not hold here: it
+  failed approval on the project page as "the project page instead of the tool" (M10), and
+  failed M12 for not fixing a plan whose log the stand-in never returned. These four were graded
+  instead by searching each answer for every point of its Expected line; a mention is counted,
+  not its order.
+- **M9b is the one gap the tool tests found**, and the skill causes it. Every run calls
+  `get_project_status` first, but no run in either arm says what to do when the connection
+  points at another of Kari's projects (sign in again with `/mcp` and choose the website-move
+  project), and only 1 of 5 skill runs checks `siteMove` (3 of 5 without). The skill names `/mcp`
+  only for "not signed in"; for any other project it says to start a new project with the
+  website-move card, which is wrong when Kari already has one.
+- **M10, M12 and M9 do not separate the arms either**: Site Kit's AGENTS.md carries the publish
+  and seed steps. No run asked for a token or used `/next/seed/status`.
